@@ -1608,7 +1608,7 @@ private fun deleteCachedSharedVideoInternal(cacheId: String): Boolean {
 } catch (_: Exception) { false }
 
 if (isHarmonyContainer) {
-    webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+    webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
     webView.settings.userAgentString = webView.settings.userAgentString.replace("; wv", "")
 }
         CookieManager.getInstance().setAcceptCookie(true)
