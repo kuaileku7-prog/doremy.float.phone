@@ -1600,6 +1600,17 @@ private fun deleteCachedSharedVideoInternal(cacheId: String): Boolean {
             allowFileAccess = false
             userAgentString = "$userAgentString FloatShell/$VERSION"
         }
+        // 华为鸿蒙卓易通容器 WebView 兼容处理
+        val isHarmonyContainer = try {
+    java.io.File("/proc/self/cgroup").readText().contains("isulad") ||
+    android.os.Build.DISPLAY?.contains("Harmony", true) == true ||
+    android.os.Build.MANUFACTURER.contains("HUAWEI", true)
+} catch (_: Exception) { false }
+
+if (isHarmonyContainer) {
+    webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+    webView.settings.userAgentString = webView.settings.userAgentString.replace("; wv", "")
+}
         CookieManager.getInstance().setAcceptCookie(true)
         // The app embeds cross-site video players (notably Bilibili's official iframe).
         // Third-party cookies must be permitted for those embeds to retain supported session state.
