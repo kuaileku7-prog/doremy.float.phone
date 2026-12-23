@@ -1594,24 +1594,33 @@ private fun deleteCachedSharedVideoInternal(cacheId: String): Boolean {
             domStorageEnabled = true
             databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            // 一起看本地解析服务通常是 http://127.0.0.1:8765；页面是 https，
-            // WebView 默认会把这种混合内容拦掉，导致本地解析永远走不到。
-            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            allowFileAccess = false
-            userAgentString = "$userAgentString FloatShell/$VERSION"
-        }
-        // 华为鸿蒙卓易通容器 WebView 兼容处理
-        val isHarmonyContainer = try {
+           // 一起看本地解析服务通常是 http://127.0.0.1:8765; 页面是 https,
+    // WebView 默认会把这种混合内容拦掉，导致本地解析永远走不到。
+    mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+    allowFileAccess = false
+    userAgentString = "$userAgentString FloatShell/$VERSION"
+    // 软件渲染下降低缩放相关开销
+    setSupportZoom(false)
+    builtInZoomControls = false
+    displayZoomControls = false
+}
+// 华为鸿蒙卓易通容器 WebView 兼容处理
+val isHarmonyContainer = try {
     java.io.File("/proc/self/cgroup").readText().contains("isulad") ||
     android.os.Build.DISPLAY?.contains("Harmony", true) == true ||
     android.os.Build.MANUFACTURER.contains("HUAWEI", true)
 } catch (_: Exception) { false }
 
 if (isHarmonyContainer) {
-    webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+    // 必须软件渲染，否则白屏
+    webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+    // 软件渲染下降低滑动/绘制开销
+    webView.overScrollMode = android.view.View.OVER_SCROLL_NEVER
+    webView.isVerticalScrollBarEnabled = false
+    webView.isHorizontalScrollBarEnabled = false
     webView.settings.userAgentString = webView.settings.userAgentString.replace("; wv", "")
 }
-        CookieManager.getInstance().setAcceptCookie(true)
+CookieManager.getInstance().setAcceptCookie(true)
         // The app embeds cross-site video players (notably Bilibili's official iframe).
         // Third-party cookies must be permitted for those embeds to retain supported session state.
         // This does not bypass platform login/permission checks; it only removes our WebView-level block.
